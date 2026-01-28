@@ -226,7 +226,8 @@ async def moderate_image(image: UploadFile = File(...)):
         
         logger.info(f"Processing image: {image.filename}")
         
-        # Check cache first
+        # Calculate content hash for caching
+        content_hash = None
         if config.enable_caching:
             content_hash = result_cache.get_file_hash(str(temp_image_path))
             cached_result = result_cache.get_cached_result(content_hash)
@@ -312,7 +313,7 @@ async def moderate_image(image: UploadFile = File(...)):
         
         # Cache result
         cache_hit = False
-        if config.enable_caching:
+        if config.enable_caching and content_hash:
             result_cache.save_result(content_hash, decision.dict())
         
         # Track metrics
@@ -501,10 +502,10 @@ async def moderate_video(video: UploadFile = File(...)):
         frames, audio_path, metadata = video_processor.process_video(str(temp_video_path))
         
         # Check video duration
-        if metadata.get('duration', 0) > config.max_video_duration_seconds:
+        if metadata.duration > config.max_video_duration_seconds:
             raise HTTPException(
                 status_code=413,
-                detail=f"Video too long: {metadata['duration']}s (max: {config.max_video_duration_seconds}s)"
+                detail=f"Video too long: {metadata.duration:.1f}s (max: {config.max_video_duration_seconds}s)"
             )
         
         if not frames:
