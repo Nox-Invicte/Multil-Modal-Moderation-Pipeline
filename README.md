@@ -1,9 +1,6 @@
 # Multimodal Content Moderation System
 
-> **ACM SIGAPP Student Research Competition Submission**  
-> A production-ready multimodal content moderation pipeline with adversarial detection, edge prefiltering, and explainable AI for human-in-the-loop escalation.
 
----
 
 ## 🎯 Problem Statement
 
